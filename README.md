@@ -61,7 +61,7 @@ open http://localhost:8080
 
 ```bash
 # Image bauen
-docker build -t virtuelle-stadtfuehrungen .
+docker build --pull -t virtuelle-stadtfuehrungen .
 
 # Container starten
 docker run -d -p 8080:80 -v $(pwd)/data:/var/www/html/data virtuelle-stadtfuehrungen
