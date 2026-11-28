@@ -26,11 +26,14 @@ RUN { \
         echo "error_reporting = E_ALL"; \
     } > /usr/local/etc/php/conf.d/error-logging.ini
 
-# Härtung PHP2Shell (CVE-2026-109618/-109619): Upload-Progress abschalten (wird nicht genutzt)
-# und Build abbrechen, falls das Basis-Image noch eine ungepatchte PHP-Version liefert
+# Härtung PHP2Shell (CVE-2026-109618/-109619): Upload-Progress abschalten (wird nicht genutzt).
+# Build abbrechen, falls das Basis-Image noch eine ungepatchte PHP-Version liefert:
+#   8.4.27 fixt CVE-2026-109618/-109619 (PHP2Shell)
+#   8.4.28 fixt u. a. Session-RCE CVE-2026-126714/-115560 (App nutzt Sessions)
+# Image immer mit --pull bauen, sonst bleibt ein alter php:8.4-apache-Layer im Cache.
 RUN echo "session.upload_progress.enabled = Off" > /usr/local/etc/php/conf.d/security.ini \
-    && php -r 'exit(version_compare(PHP_VERSION, "8.4.27", "<") ? 1 : 0);' \
-    || (echo "PHP $(php -r 'echo PHP_VERSION;') ist verwundbar (CVE-2026-109618/-109619), mind. 8.4.27 nötig" && exit 1)
+    && php -r 'exit(version_compare(PHP_VERSION, "8.4.28", "<") ? 1 : 0);' \
+    || (echo "PHP $(php -r 'echo PHP_VERSION;') ist verwundbar (CVE-2026-126714/-115560), mind. 8.4.28 nötig – mit --pull neu bauen" && exit 1)
 
 # Apache-Konfiguration: AllowOverride für .htaccess aktivieren
 RUN echo '<Directory /var/www/html/>\n\

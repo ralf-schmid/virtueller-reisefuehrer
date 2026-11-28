@@ -17,10 +17,10 @@ docker system prune -f  # Optional: Aufräumen
 
 ```bash
 # WICHTIG: --no-cache Flag verwenden!
-docker-compose build --no-cache
+docker-compose build --pull --no-cache
 
 # Oder mit Docker direkt:
-docker build --no-cache -t virtuelle-stadtfuehrungen .
+docker build --pull --no-cache -t virtuelle-stadtfuehrungen .
 ```
 
 ### Schritt 3: Container starten
@@ -128,7 +128,7 @@ cd virtueller-reisefuehrer
 # 2. S3-Volume konfigurieren (siehe S3-SETUP.md)
 
 # 3. Image bauen
-docker-compose -f docker-compose.s3.yml build --no-cache
+docker-compose -f docker-compose.s3.yml build --pull --no-cache
 
 # 4. Container starten
 docker-compose -f docker-compose.s3.yml up -d
@@ -141,7 +141,7 @@ docker-compose -f docker-compose.s3.yml logs -f
 
 ```bash
 # 1. Image bauen
-docker build --no-cache -t virtuelle-stadtfuehrungen .
+docker build --pull --no-cache -t virtuelle-stadtfuehrungen .
 
 # 2. Container starten
 docker run -d \
@@ -166,7 +166,7 @@ git pull origin main
 docker-compose down
 
 # 3. Neu bauen (MIT --no-cache!)
-docker-compose build --no-cache
+docker-compose build --pull --no-cache
 
 # 4. Neu starten
 docker-compose up -d
