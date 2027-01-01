@@ -17,6 +17,7 @@ services:
     environment:
       - APACHE_RUN_USER=www-data
       - APACHE_RUN_GROUP=www-data
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Admin-Passwort in .env setzen}
     restart: unless-stopped
     networks:
       - city-tours-network

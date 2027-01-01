@@ -64,7 +64,7 @@ open http://localhost:8080
 docker build --pull -t virtuelle-stadtfuehrungen .
 
 # Container starten
-docker run -d -p 8080:80 -v $(pwd)/data:/var/www/html/data virtuelle-stadtfuehrungen
+docker run -d -p 8080:80 -e ADMIN_PASSWORD='<eigenes Passwort>' -v $(pwd)/data:/var/www/html/data virtuelle-stadtfuehrungen
 
 # App öffnen
 open http://localhost:8080
@@ -226,6 +226,7 @@ Tour löschen
 - **Input-Validierung**: Client- und serverseitige Validierung
 - **CORS-Header**: Konfigurierbar für verschiedene Umgebungen
 - **Datei-Berechtigungen**: Korrekte Permissions im Docker-Container
+- **Admin-Passwort**: Kommt aus der Umgebungsvariable `ADMIN_PASSWORD` (bei docker-compose aus `.env`); ohne sie ist der Admin-Login deaktiviert
 
 ## 🚢 Deployment
 
@@ -238,6 +239,7 @@ docker pull ghcr.io/ralf-schmid/virtueller-reisefuehrer:latest
 # Container starten
 docker run -d \
   -p 8080:80 \
+  -e ADMIN_PASSWORD='<eigenes Passwort>' \
   -v ./data:/var/www/html/data \
   --name stadtfuehrungen \
   ghcr.io/ralf-schmid/virtueller-reisefuehrer:latest

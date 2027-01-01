@@ -92,6 +92,11 @@ jobs:
             exit 1
           fi
 
+          # Bild-Proxy darf keine beliebigen Adressen abrufen, ohne ADMIN_PASSWORD kein Login
+          echo "=== Testing access rules ==="
+          [ "$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8080/api/image_proxy.php?url=http://127.0.0.1/")" = "403" ] || exit 1
+          [ "$(curl -s -o /dev/null -w "%{http_code}" -H 'Content-Type: application/json' -d '{"password":""}' http://localhost:8080/api/login.php)" = "401" ] || exit 1
+
           # Container stoppen
           docker stop test-container
           docker rm test-container

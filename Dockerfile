@@ -31,13 +31,18 @@ RUN { \
 #   8.4.27 fixt CVE-2026-109618/-109619 (PHP2Shell)
 #   8.4.28 fixt u. a. Session-RCE CVE-2026-126714/-115560 (App nutzt Sessions)
 # Image immer mit --pull bauen, sonst bleibt ein alter php:8.4-apache-Layer im Cache.
-RUN echo "session.upload_progress.enabled = Off" > /usr/local/etc/php/conf.d/security.ini \
+RUN { \
+        echo "session.upload_progress.enabled = Off"; \
+        echo "session.use_strict_mode = On"; \
+        echo "session.cookie_httponly = On"; \
+        echo "session.cookie_samesite = Lax"; \
+    } > /usr/local/etc/php/conf.d/security.ini \
     && php -r 'exit(version_compare(PHP_VERSION, "8.4.28", "<") ? 1 : 0);' \
     || (echo "PHP $(php -r 'echo PHP_VERSION;') ist verwundbar (CVE-2026-126714/-115560), mind. 8.4.28 nötig – mit --pull neu bauen" && exit 1)
 
 # Apache-Konfiguration: AllowOverride für .htaccess aktivieren
 RUN echo '<Directory /var/www/html/>\n\
-    Options Indexes FollowSymLinks\n\
+    Options FollowSymLinks\n\
     AllowOverride All\n\
     Require all granted\n\
 </Directory>' > /etc/apache2/conf-available/docker-php.conf \

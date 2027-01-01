@@ -147,6 +147,7 @@ docker build --pull --no-cache -t virtuelle-stadtfuehrungen .
 docker run -d \
   --name virtuelle-stadtfuehrungen \
   -p 8080:80 \
+  -e ADMIN_PASSWORD='<eigenes Passwort>' \
   -v /pfad/zu/s3-mount:/var/www/html/data \
   --restart unless-stopped \
   virtuelle-stadtfuehrungen
