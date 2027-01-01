@@ -109,8 +109,9 @@
                 if (response.ok && result.success) {
                     // Redirect zur ursprünglichen Seite oder Admin
                     const urlParams = new URLSearchParams(window.location.search);
-                    const redirect = urlParams.get('redirect') || '/admin.html';
-                    window.location.href = redirect;
+                    const redirect = new URL(urlParams.get('redirect') || '/admin.html', window.location.origin);
+                    // Nur auf die eigene Seite weiterleiten
+                    window.location.href = redirect.origin === window.location.origin ? redirect.href : '/admin.html';
                 } else {
                     errorMessage.textContent = result.error || 'Falsches Passwort';
                     errorMessage.classList.remove('hidden');
