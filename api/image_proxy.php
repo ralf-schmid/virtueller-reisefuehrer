@@ -1,13 +1,6 @@
 <?php
 // Image-Proxy für externe Bilder (CORS-Workaround)
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
+require_once 'config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -25,6 +18,19 @@ if (empty($url)) {
 if (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('/^https?:\/\//i', $url)) {
     http_response_code(400);
     exit('Invalid URL');
+}
+
+// Nur Bilder laden, die in einer Tour eingetragen sind. Sonst könnte jeder über den
+// Proxy beliebige (auch interne) Adressen abrufen.
+$tourImages = [];
+foreach (loadToursData() as $tour) {
+    foreach ($tour['elemente'] ?? [] as $element) {
+        $tourImages[] = $element['bild'] ?? '';
+    }
+}
+if (!in_array($url, $tourImages, true)) {
+    http_response_code(403);
+    exit('URL not allowed');
 }
 
 // Bild vom externen Server laden
@@ -61,6 +67,14 @@ if ($imageData === false || $httpCode !== 200) {
     http_response_code($httpCode ?: 502);
     exit('Failed to fetch image');
 }
+
+if (stripos($contentType, 'image/') !== 0) {
+    http_response_code(502);
+    exit('Not an image');
+}
+
+// Direkt aufgerufen nur als Download: ein SVG mit Script liefe sonst unter unserer Domain
+header('Content-Disposition: attachment');
 
 // Content-Type setzen
 header('Content-Type: ' . $contentType);
