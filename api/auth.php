@@ -2,9 +2,16 @@
 // Authentifizierungs-Modul für Admin-Bereich
 session_start();
 
-// Passwort (Plain-Text für einfache Implementierung)
-// In Production sollte ein Hash verwendet werden
-define('ADMIN_PASSWORD', 'Barbara');
+// Passwort kommt aus der Umgebung des Containers, nie aus dem (öffentlichen) Repo.
+// Ohne ADMIN_PASSWORD ist kein Login möglich.
+function passwordMatches($password) {
+    $expected = getenv('ADMIN_PASSWORD');
+    if ($expected === false || $expected === '') {
+        error_log('ADMIN_PASSWORD ist nicht gesetzt, Admin-Login ist deaktiviert');
+        return false;
+    }
+    return is_string($password) && hash_equals($expected, $password);
+}
 
 // Prüfen ob Benutzer eingeloggt ist
 function isLoggedIn() {
@@ -13,7 +20,8 @@ function isLoggedIn() {
 
 // Login-Funktion
 function login($password) {
-    if ($password === ADMIN_PASSWORD) {
+    if (passwordMatches($password)) {
+        session_regenerate_id(true);
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['login_time'] = time();
         return true;
@@ -43,7 +51,7 @@ function requireApiAuth() {
     }
 
     // HTTP Basic Auth als Fallback
-    if (isset($_SERVER['PHP_AUTH_PW']) && $_SERVER['PHP_AUTH_PW'] === ADMIN_PASSWORD) {
+    if (isset($_SERVER['PHP_AUTH_PW']) && passwordMatches($_SERVER['PHP_AUTH_PW'])) {
         return true;
     }
 
